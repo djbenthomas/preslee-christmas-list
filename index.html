@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preslee's Christmas &amp; Birthday List</title>
+<meta name="description" content="Preslee's gift list — claim what you're getting so nobody doubles up.">
+<style>
+  :root{
+    --purple:#6b46c1;
+    --purple-deep:#4c2889;
+    --purple-soft:#efe9fb;
+    --ink:#221b33;
+    --ink-soft:#6b6480;
+    --line:#e6e0f3;
+    --card:#ffffff;
+    --ok:#2f855a;
+    --ok-soft:#e6f4ec;
+    --bg:#faf8ff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.45;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+
+  header.top{
+    background:linear-gradient(160deg,#7c5cd6 0%,#5b34b0 55%,#43246f 100%);
+    color:#fff;
+    padding:28px 0 22px;
+    border-radius:0 0 26px 26px;
+    box-shadow:0 6px 24px rgba(76,40,137,.22);
+  }
+  header.top h1{
+    margin:0 0 4px;
+    font-size:clamp(22px,6vw,28px);
+    letter-spacing:-.4px;
+    line-height:1.2;
+    font-weight:800;
+  }
+  header.top .sub{font-size:14px;opacity:.9;margin:0 0 16px}
+  .bar-wrap{
+    background:rgba(255,255,255,.24);
+    border-radius:99px;
+    height:10px;
+    overflow:hidden;
+  }
+  .bar{height:100%;width:0%;background:#fff;border-radius:99px;transition:width .35s ease}
+  .bar-label{font-size:13px;opacity:.95;margin-top:8px;font-weight:600}
+  .sync{font-size:11.5px;opacity:.75;margin-top:4px}
+
+  h2.section{
+    font-size:13px;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--purple);
+    margin:28px 0 10px;
+    font-weight:800;
+  }
+
+  .item{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:14px 14px 14px 16px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .18s ease, border-color .18s ease;
+    box-shadow:0 1px 2px rgba(34,27,51,.04);
+  }
+  .item:active{transform:scale(.988)}
+  .item:hover{border-color:#d6c9f2;box-shadow:0 4px 14px rgba(76,40,137,.08)}
+  .box{
+    flex:0 0 auto;
+    width:23px;height:23px;
+    border:2px solid #cbbde9;
+    border-radius:7px;
+    margin-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;
+  }
+  .item.done .box{background:var(--ok);border-color:var(--ok)}
+  .item.done .box svg{display:block}
+  .box svg{display:none;width:14px;height:14px}
+  .txt{flex:1 1 auto;min-width:0}
+  .name{font-weight:650;font-size:15.5px;letter-spacing:-.1px}
+  .note{font-size:13px;color:var(--ink-soft);margin-top:3px}
+  .note a{color:var(--purple);text-decoration:none;font-weight:600}
+  .item.done .name{text-decoration:line-through;color:#8a83a0}
+  .who{
+    flex:0 0 auto;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--ok);
+    background:var(--ok-soft);
+    border-radius:99px;
+    padding:4px 10px;
+    white-space:nowrap;
+    max-width:38%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .claimed-list .item{cursor:pointer;opacity:.92}
+
+  /* name entry sheet */
+  .sheet-bg{
+    position:fixed;inset:0;background:rgba(24,16,44,.5);
+    display:none;align-items:flex-end;justify-content:center;
+    z-index:50;backdrop-filter:blur(3px);
+  }
+  .sheet-bg.on{display:flex}
+  .sheet{
+    background:#fff;width:100%;max-width:640px;
+    border-radius:22px 22px 0 0;
+    padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 40px rgba(0,0,0,.25);
+  }
+  .sheet h3{margin:0 0 2px;font-size:18px;letter-spacing:-.3px}
+  .sheet p{margin:0 0 16px;font-size:14px;color:var(--ink-soft)}
+  .sheet input{
+    width:100%;font-size:16px;padding:14px 14px;
+    border:2px solid var(--line);border-radius:13px;
+    outline:none;font-family:inherit;color:var(--ink);
+  }
+  .sheet input:focus{border-color:var(--purple)}
+  .sheet .row{display:flex;gap:10px;margin-top:14px}
+  button{font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:13px;padding:14px 16px;cursor:pointer}
+  .primary{background:var(--purple);color:#fff;flex:1}
+  .primary:active{background:var(--purple-deep)}
+  .ghost{background:#f1ecfb;color:var(--purple-deep)}
+  .danger{background:#fdecec;color:#b32d2d;flex:1}
+  .tiny{font-size:12.5px;font-weight:600;color:var(--ink-soft);text-align:center;margin-top:14px;background:none;padding:8px;width:100%}
+
+  footer{
+    text-align:center;font-size:12.5px;color:#9b95ad;
+    padding:34px 20px 20px;
+  }
+  footer b{color:var(--purple)}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+    background:var(--ink);color:#fff;font-size:14px;font-weight:600;
+    padding:12px 18px;border-radius:99px;opacity:0;pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease;z-index:80;max-width:88vw;text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .empty{font-size:14px;color:var(--ink-soft);padding:6px 2px 2px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Preslee's Christmas &amp; Birthday List</h1>
+    <p class="sub">Getting her something? Tap it and put your name on it — then it comes off the list so nobody buys two.</p>
+    <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+    <div class="bar-label" id="barLabel">Loading…</div>
+    <div class="sync" id="sync">connecting…</div>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<footer>
+  Made for <b>Preslee</b> 🎄<br>
+  Tap your name on an item to take it back off if plans change.
+</footer>
+
+<div class="sheet-bg" id="sheetBg">
+  <div class="sheet" id="sheet"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- shared state channel (ntfy: no login, cross-device) ----
+  var TOPIC = "preslee-gifts-4f8d2c-8a71b";
+  var BASE  = "https://ntfy.sh/" + TOPIC;
+  var SNAPSHOT_FALLBACK = "claims.json"; // repo file, used as a floor
+
+  var ITEMS = [
+    {id:"jc-panda",    sec:"random", name:"Jellycat — Panda",                 note:"Jellycat", link:"https://us.jellycat.com/"},
+    {id:"jc-doggy",    sec:"random", name:"Jellycat — Doggy",                 note:"Jellycat", link:"https://us.jellycat.com/"},
+    {id:"jc-pickle",   sec:"random", name:"Jellycat — Pickle",                note:"Jellycat", link:"https://us.jellycat.com/"},
+    {id:"jc-food",     sec:"random", name:"Jellycat — any food plush",        note:"Jellycat", link:"https://us.jellycat.com/"},
+    {id:"jc-penguin",  sec:"random", name:"Jellycat — Peanut Penguin (Christmas)", note:"The Christmas one she asked for", link:"https://us.jellycat.com/"},
+    {id:"ourtime",     sec:"random", name:"“Our Time” perfume",               note:"Mirage Brands, 3 oz — she loves this one, don't substitute", link:"https://www.walmart.com/ip/Our-Time-Eau-De-Parfum-for-Women-by-Mirage-Brands/565750516"},
+    {id:"bbw",         sec:"random", name:"Perfume &amp; lotion set",         note:"Bath &amp; Body Works", link:"https://www.bathandbodyworks.com/"},
+    {id:"needoh",      sec:"random", name:"Needoh squishy",                   note:"Schylling — Nice Cube is the favorite", link:"https://schylling.com/brand/needoh/"},
+    {id:"polish-blue", sec:"random", name:"Nail polish — blue",               note:"Any brand", link:""},
+    {id:"polish-pink", sec:"random", name:"Nail polish — pink",               note:"Any brand", link:""},
+    {id:"necklace",    sec:"random", name:"Silver necklace",                  note:"Silver only, any site", link:""},
+    {id:"bracelet",    sec:"random", name:"Silver bracelet",                  note:"Her favorite — blue, purple or white (no yellow/orange)", link:""},
+    {id:"blender",     sec:"random", name:"Blender",                          note:"", link:""},
+
+    {id:"pillow-purple",sec:"decor",  name:"Purple throw pillow",             note:"", link:"https://m.shein.com/us/"},
+    {id:"pillow-white", sec:"decor",  name:"White throw pillow",              note:"", link:"https://m.shein.com/us/"},
+    {id:"lights",       sec:"decor",  name:"Cute lights for her room",        note:"", link:"https://m.shein.com/us/"},
+    {id:"poster-sum41", sec:"decor",  name:"Poster — Sum 41",                 note:"Small poster", link:""},
+    {id:"poster-patd",  sec:"decor",  name:"Poster — Panic! at the Disco",    note:"Small poster", link:""},
+    {id:"poster-paramore",sec:"decor",name:"Poster — Paramore",               note:"Small poster", link:""},
+    {id:"poster-sublime",sec:"decor", name:"Poster — Sublime",                note:"Small poster", link:""},
+    {id:"blanket",      sec:"decor",  name:"Blanket",                         note:"", link:"https://m.shein.com/us/"},
+
+    {id:"blush-brush", sec:"makeup",  name:"Makeup brush for blush",          note:"", link:""},
+    {id:"cerave",      sec:"makeup",  name:"CeraVe Hydrating Facial Cleanser, 16 oz", note:"This exact one — dry skin + acne. Target A-51148016", link:"https://www.target.com/p/cerave-hydrating-face-wash-with-hyaluronic-acid-and-glycerin-for-normal-to-dry-skin-16-fl-oz/-/A-51148016"}
+  ];
+
+  var SECTIONS = [
+    {key:"random", label:"Random stuff"},
+    {key:"decor",  label:"Room decorations"},
+    {key:"makeup", label:"Makeup &amp; skincare"}
+  ];
+
+  // ---- state ----
+  var claims = {};          // id -> {n:name, t:timestamp}
+  var lastEventTime = 0;
+  var pendingSnapshot = false;
+  var LS_KEY = "preslee-list:v1";
+  var busy = false;
+
+  function loadLocal(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(o && o.claims) claims = o.claims;
+      if(o && o.lastEventTime) lastEventTime = o.lastEventTime;
+    }catch(e){}
+  }
+  function saveLocal(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify({claims:claims, lastEventTime:lastEventTime})); }catch(e){}
+  }
+
+  function applyEvent(ev){
+    if(!ev || !ev.t) return;
+    if(ev.t === "claim"){
+      if(ev.id) claims[ev.id] = {n: (ev.n||"Someone"), t: ev.s || 0};
+    } else if(ev.t === "release"){
+      if(ev.id) delete claims[ev.id];
+    } else if(ev.t === "state" && ev.claims && typeof ev.claims === "object"){
+      claims = ev.claims;
+    }
+  }
+
+  function applyMessages(list){
+    var changed = false;
+    for(var i=0;i<list.length;i++){
+      var m = list[i];
+      if(!m || m.event !== "message") continue;
+      var t = m.time || 0;
+      if(t < lastEventTime) continue;      // already applied
+      var ev = null;
+      try{ ev = JSON.parse(m.message); }catch(e){ continue; }
+      if(!ev || !ev.t) continue;
+      applyEvent(ev);
+      if(t > lastEventTime) lastEventTime = t;
+      changed = true;
+    }
+    return changed;
+  }
+
+  // ---- network ----
+  function fetchEvents(){
+    return fetch(BASE + "/json?poll=1&since=all&cache=1", {cache:"no-store"})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var out = [];
+        txt.split("\n").forEach(function(line){
+          line = line.trim();
+          if(!line) return;
+          try{ out.push(JSON.parse(line)); }catch(e){}
+        });
+        return out;
+      });
+  }
+
+  function fetchFloor(){
+    return fetch(SNAPSHOT_FALLBACK + "?v=" + Date.now(), {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .catch(function(){ return null; });
+  }
+
+  function publish(payload){
+    return fetch(BASE, {
+      method:"POST",
+      headers:{"Content-Type":"text/plain"},
+      body: JSON.stringify(payload)
+    }).then(function(r){
+      if(!r.ok) throw new Error("publish " + r.status);
+      return r.json().catch(function(){ return null; });
+    });
+  }
+
+  function snapshotPayload(){
+    var c = {};
+    Object.keys(claims).forEach(function(k){ c[k] = claims[k]; });
+    return {t:"state", claims:c, s:Date.now()};
+  }
+
+  // keep the channel alive so claims never age out of the cache
+  function maybeRefreshSnapshot(){
+    var now = Date.now();
+    if(now - lastEventTime < 45*60*1000) return Promise.resolve();
+    if(pendingSnapshot) return Promise.resolve();
+    pendingSnapshot = true;
+    return publish(snapshotPayload())
+      .then(function(m){
+        if(m && m.time) lastEventTime = m.time;
+        saveLocal();
+      })
+      .catch(function(){})
+      .then(function(){ pendingSnapshot = false; });
+  }
+
+  // ---- render ----
+  var toastEl, toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2200);
+  }
+
+  function itemEl(it){
+    var c = claims[it.id];
+    var el = document.createElement("div");
+    el.className = "item" + (c ? " done" : "");
+    el.setAttribute("role","button");
+    el.setAttribute("tabindex","0");
+    var note = it.note || "";
+    var noteHtml = note ? '<div class="note">' + note + (it.link ? ' · <a href="' + it.link + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">see ideas</a>' : '') + '</div>' : (it.link ? '<div class="note"><a href="' + it.link + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">see ideas</a></div>' : '');
+    el.innerHTML =
+      '<span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>' +
+      '<span class="txt"><span class="name">' + it.name + '</span>' + noteHtml + '</span>' +
+      (c ? '<span class="who">' + escapeHtml(c.n) + '</span>' : '');
+    function act(){ onItemTap(it, !!c); }
+    el.addEventListener("click", act);
+    el.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); act(); } });
+    return el;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(m){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m];
+    });
+  }
+
+  function render(){
+    var main = document.getElementById("main");
+    main.innerHTML = "";
+
+    var total = ITEMS.length;
+    var got = ITEMS.filter(function(i){ return claims[i.id]; }).length;
+    var pct = Math.round((got/total)*100);
+    document.getElementById("bar").style.width = pct + "%";
+    document.getElementById("barLabel").textContent = got
+      ? got + " of " + total + " covered — " + (total-got) + " still needed"
+      : "Nothing claimed yet — tap an item to claim it";
+
+    SECTIONS.forEach(function(sec){
+      var open = ITEMS.filter(function(i){ return i.sec === sec.key && !claims[i.id]; });
+      var h = document.createElement("h2");
+      h.className = "section";
+      h.innerHTML = sec.label;
+      main.appendChild(h);
+      if(!open.length){
+        var e = document.createElement("div");
+        e.className = "empty";
+        e.textContent = "All claimed in this category ✓";
+        main.appendChild(e);
+      }
+      open.forEach(function(it){ main.appendChild(itemEl(it)); });
+    });
+
+    var claimed = ITEMS.filter(function(i){ return claims[i.id]; });
+    if(claimed.length){
+      var h2 = document.createElement("h2");
+      h2.className = "section";
+      h2.textContent = "Already covered (" + claimed.length + ")";
+      main.appendChild(h2);
+      var wrap = document.createElement("div");
+      wrap.className = "claimed-list";
+      claimed.forEach(function(it){ wrap.appendChild(itemEl(it)); });
+      main.appendChild(wrap);
+    }
+    saveLocal();
+  }
+
+  // ---- interactions ----
+  var sheetBg = document.getElementById("sheetBg");
+  var sheet = document.getElementById("sheet");
+
+  function closeSheet(){
+    sheetBg.classList.remove("on");
+    sheet.innerHTML = "";
+  }
+  sheetBg.addEventListener("click", function(e){ if(e.target === sheetBg) closeSheet(); });
+
+  function onItemTap(it, isClaimed){
+    if(isClaimed){
+      var c = claims[it.id];
+      sheet.innerHTML =
+        '<h3>' + it.name + '</h3>' +
+        '<p>Marked as covered by <b>' + escapeHtml(c.n) + '</b>.</p>' +
+        '<div class="row">' +
+          '<button class="ghost" id="cancelBtn">Keep it</button>' +
+          '<button class="danger" id="releaseBtn">Take it off — plans changed</button>' +
+        '</div>';
+      sheetBg.classList.add("on");
+      document.getElementById("cancelBtn").addEventListener("click", closeSheet);
+      document.getElementById("releaseBtn").addEventListener("click", function(){
+        closeSheet();
+        releaseItem(it);
+      });
+      return;
+    }
+
+    sheet.innerHTML =
+      '<h3>' + it.name + '</h3>' +
+      '<p>Who&rsquo;s getting this for Preslee?</p>' +
+      '<input id="nameInput" type="text" autocomplete="name" autocapitalize="words" placeholder="Your name" maxlength="40">' +
+      '<div class="row">' +
+        '<button class="ghost" id="cancelBtn">Cancel</button>' +
+        '<button class="primary" id="saveBtn">Claim it</button>' +
+      '</div>';
+    sheetBg.classList.add("on");
+    var input = document.getElementById("nameInput");
+    setTimeout(function(){ input.focus(); }, 60);
+    input.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); document.getElementById("saveBtn").click(); } });
+    document.getElementById("cancelBtn").addEventListener("click", closeSheet);
+    document.getElementById("saveBtn").addEventListener("click", function(){
+      var n = (input.value || "").trim();
+      if(!n){ input.focus(); return; }
+      closeSheet();
+      claimItem(it, n);
+    });
+  }
+
+  function claimItem(it, name){
+    if(busy) return;
+    busy = true;
+    claims[it.id] = {n:name, t:Date.now()};
+    render();
+    publish({t:"claim", id:it.id, n:name, s:Date.now()})
+      .then(function(m){
+        if(m && m.time) lastEventTime = Math.max(lastEventTime, m.time);
+        saveLocal();
+        toast("Claimed — thank you, " + name + "!");
+      })
+      .catch(function(){
+        toast("Saved on this phone, but the list didn't update. Tell Benny.");
+      })
+      .then(function(){ busy = false; });
+  }
+
+  function releaseItem(it){
+    if(busy) return;
+    busy = true;
+    delete claims[it.id];
+    render();
+    publish({t:"release", id:it.id, s:Date.now()})
+      .then(function(m){
+        if(m && m.time) lastEventTime = Math.max(lastEventTime, m.time);
+        saveLocal();
+        toast("Taken back off the list");
+      })
+      .catch(function(){ toast("Couldn't reach the list — try again"); })
+      .then(function(){ busy = false; });
+  }
+
+  // ---- boot ----
+  function setSync(msg){ document.getElementById("sync").textContent = msg; }
+
+  function boot(){
+    toastEl = document.getElementById("toast");
+    loadLocal();
+    render();
+    setSync("syncing…");
+
+    fetchFloor().then(function(floor){
+      if(floor && floor.claims && Object.keys(floor.claims).length){
+        // floor only fills in what the live channel doesn't know about
+        Object.keys(floor.claims).forEach(function(k){
+          if(!claims[k] && ITEMS.some(function(i){ return i.id === k; })) claims[k] = floor.claims[k];
+        });
+        render();
+      }
+      return fetchEvents();
+    }).then(function(list){
+      if(applyMessages(list)) render();
+      setSync("live · " + (list.length ? "updated" : "connected"));
+      maybeRefreshSnapshot();
+    }).catch(function(){
+      setSync("offline — showing last known list on this phone");
+    });
+
+    // live polling
+    setInterval(function(){
+      fetchEvents().then(function(list){
+        if(applyMessages(list)) render();
+      }).catch(function(){});
+    }, 15000);
+
+    // catch up when the phone wakes / tab returns
+    document.addEventListener("visibilitychange", function(){
+      if(document.visibilityState === "visible"){
+        fetchEvents().then(function(list){ if(applyMessages(list)) render(); }).catch(function(){});
+      }
+    });
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", boot);
+  } else { boot(); }
+})();
+</script>
+</body>
+</html>
