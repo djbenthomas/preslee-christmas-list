@@ -161,7 +161,7 @@
 <header class="top">
   <div class="wrap">
     <h1>Preslee's Christmas &amp; Birthday List</h1>
-    <p class="sub">Getting her something? Tap it and put your name on it — then it comes off the list so nobody buys two.</p>
+    <p class="sub">Getting her something? Tap it and put your name on it — it gets crossed off the list so nobody buys two.</p>
     <div class="bar-wrap"><div class="bar" id="bar"></div></div>
     <div class="bar-label" id="barLabel">Loading…</div>
     <div class="sync" id="sync">connecting…</div>
@@ -370,31 +370,14 @@
       : "Nothing claimed yet — tap an item to claim it";
 
     SECTIONS.forEach(function(sec){
-      var open = ITEMS.filter(function(i){ return i.sec === sec.key && !claims[i.id]; });
+      var list = ITEMS.filter(function(i){ return i.sec === sec.key; });
       var h = document.createElement("h2");
       h.className = "section";
       h.innerHTML = sec.label;
       main.appendChild(h);
-      if(!open.length){
-        var e = document.createElement("div");
-        e.className = "empty";
-        e.textContent = "All claimed in this category ✓";
-        main.appendChild(e);
-      }
-      open.forEach(function(it){ main.appendChild(itemEl(it)); });
+      list.forEach(function(it){ main.appendChild(itemEl(it)); });
     });
 
-    var claimed = ITEMS.filter(function(i){ return claims[i.id]; });
-    if(claimed.length){
-      var h2 = document.createElement("h2");
-      h2.className = "section";
-      h2.textContent = "Already covered (" + claimed.length + ")";
-      main.appendChild(h2);
-      var wrap = document.createElement("div");
-      wrap.className = "claimed-list";
-      claimed.forEach(function(it){ wrap.appendChild(itemEl(it)); });
-      main.appendChild(wrap);
-    }
     saveLocal();
   }
 
